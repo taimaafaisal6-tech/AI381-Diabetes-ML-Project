@@ -23,8 +23,10 @@ RUN pip install --upgrade "msgpack>=1.2.3" "setuptools>=78.1.1" "urllib3>=2.8.0"
 # Stage 2: Production runtime
 FROM python:3.12.16-slim AS runtime
 
+ARG CACHEBUST=1
+
 RUN apt-get update \
-    && apt-get upgrade -y \
+    && apt-get dist-upgrade -y \
     && apt-get install -y --no-install-recommends \
        libopenblas0 libgomp1 \
     && rm -rf /var/lib/apt/lists/*
