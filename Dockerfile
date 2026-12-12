@@ -14,7 +14,7 @@ RUN python -m venv /opt/venv
 
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt .
+COPY requirements*.txt 
 
 RUN pip install --no-cache-dir -r requirements.txt
 
@@ -26,6 +26,8 @@ FROM python:3.12.16-slim AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade \
        libc6 libc-bin libssl3t64 openssl openssl-provider-legacy libzstd1 \
+    && apt-get install -y --no-install-recommends \
+       libopenblas0 libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
