@@ -1,5 +1,5 @@
 # Stage 1: Build dependencies
-FROM python:3.12.16-slim AS builder
+FROM python:3.15.2-slim AS builder
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 
 # Stage 2: Production runtime
-FROM python:3.12.16-slim AS runtime
+FROM python:3.15.2-slim AS runtime
 
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
