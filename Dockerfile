@@ -1,6 +1,13 @@
 # Stage 1: Build dependencies
 FROM python:3.12.16-slim AS builder
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gfortran \
+    libopenblas-dev \
+    liblapack-dev \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 RUN python -m venv /opt/venv
