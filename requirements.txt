@@ -14,7 +14,7 @@ prometheus-fastapi-instrumentator==8.1.1
 prometheus_client==0.26.0
 pydantic==2.14.4
 pydantic_core==2.50.5
-python-dateutil==2.9.0.post0
+python-dateutil==4.0.0
 scikit-learn==1.6.1
 scipy==1.18.1
 six==1.17.0
