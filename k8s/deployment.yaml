@@ -24,7 +24,7 @@ spec:
         runAsUser: 10001
       containers:
         - name: diabetes-api
-          image: ghcr.io/taimaafaisal6-tech/ai381-diabetes-ml-project:sha-810c2c58ae505ea815068c9d939cd9084fae8ffe
+          image: ghcr.io/taimaafaisal6-tech/ai381-diabetes-ml-project:sha-987425bff053090b6e34bd3f175bfc5fc3db136d
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
