@@ -1,22 +1,35 @@
 # Stage 1: Build dependencies
 FROM python:3.12.16-slim AS builder
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gfortran \
+    libopenblas-dev \
+    liblapack-dev \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 RUN python -m venv /opt/venv
-
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt .
+COPY requirements*.txt ./
 
 RUN pip install --no-cache-dir -r requirements.txt
 
+RUN pip install --upgrade "msgpack>=1.2.3" "setuptools>=78.1.1" "urllib3>=2.8.0"
 
 # Stage 2: Production runtime
 FROM python:3.12.16-slim AS runtime
 
+ARG CACHEBUST=1
+
 RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
+    && apt-get dist-upgrade -y \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+       libc6 libc-bin libssl3t64 openssl openssl-provider-legacy libzstd1 \
+    && apt-get install -y --no-install-recommends \
+       libopenblas0 libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

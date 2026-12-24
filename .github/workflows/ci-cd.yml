@@ -43,6 +43,9 @@ jobs:
       - name: Lint (blocking - real errors only)
         run: flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
 
+      - name: Validate Kubernetes YAML
+        run: python -c "import yaml,glob; [list(yaml.safe_load_all(open(f))) for f in glob.glob('k8s/*.yaml')]"
+        
       - name: Lint (style report - non-blocking)
         run: flake8 src/ --max-line-length=100 --exit-zero --statistics
 
@@ -135,8 +138,9 @@ jobs:
           context: .
           load: true
           tags: ${{ env.LOCAL_IMAGE }}
-          cache-from: type=gha
           cache-to: type=gha,mode=max
+          build-args: |
+           CACHEBUST=${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Trivy scan of the built image (fails on CRITICAL/HIGH)
         # Pin to a released version; check https://github.com/aquasecurity/trivy-action/releases
@@ -183,6 +187,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
+          build-args: |
+            CACHEBUST=${{ github.run_id }}-${{ github.run_attempt }}
 
   # ------------------------------------------------------------ 4. GitOps commit
   update-gitops:
