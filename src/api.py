@@ -1,24 +1,25 @@
-"""FastAPI service for diabetes prediction."""
+"""FastAPI application for diabetes prediction and AI assistant."""
 
 import logging
 from functools import lru_cache
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
 from prometheus_client import Counter
 from prometheus_fastapi_instrumentator import Instrumentator
+from pydantic import BaseModel, ConfigDict, Field
 
 from src import model_loader
+from src.agent import run_agent
 from src.data import FEATURES
+
+logger = logging.getLogger("diabetes-api")
 
 app = FastAPI(
     title="Diabetes Prediction API",
-    description="API for predicting diabetes using the champion ML model.",
+    description="API for diabetes prediction and AI assistant.",
     version="1.0.0",
 )
-
-logger = logging.getLogger("diabetes-api")
 
 Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
@@ -27,6 +28,14 @@ PREDICTIONS = Counter(
     "Predictions by class",
     ["label"],
 )
+
+
+class ChatInput(BaseModel):
+    """Input message for the diabetes assistant."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(min_length=1, max_length=2000)
 
 
 class DiabetesInput(BaseModel):
@@ -112,3 +121,24 @@ def predict(data: DiabetesInput):
             "not a medical diagnosis."
         ),
     }
+
+
+@app.post("/chat")
+async def chat(data: ChatInput):
+    """Chat with the diabetes assistant."""
+    try:
+        answer = await run_agent(data.message)
+        return {
+            "answer": answer,
+        }
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        logger.exception("Agent request failed")
+        raise HTTPException(
+            status_code=503,
+            detail="The diabetes assistant is currently unavailable.",
+        ) from exc
