@@ -6,3 +6,5 @@ venv/
 mlflow.db
 mlruns/
 # NOTE: models/*.pkl and data/diabetes.csv MUST be committed
+.coverage
+agent_test.log
