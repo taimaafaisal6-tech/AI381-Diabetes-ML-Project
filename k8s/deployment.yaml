@@ -25,6 +25,11 @@ spec:
       containers:
         - name: diabetes-api
           image: ghcr.io/taimaafaisal6-tech/ai381-diabetes-ml-project:sha-b1a5fd62ec237637625aedc602fd5018f935bf82
+          env:
+            - name: OLLAMA_BASE_URL
+              value: "http://ollama:11434"
+            - name: OLLAMA_MODEL
+              value: "qwen2.5:1.5b"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
