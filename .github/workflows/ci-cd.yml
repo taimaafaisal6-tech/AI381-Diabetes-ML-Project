@@ -46,6 +46,9 @@ jobs:
       - name: Validate Kubernetes YAML
         run: python -c "import yaml,glob; [list(yaml.safe_load_all(open(f))) for f in glob.glob('k8s/*.yaml')]"
         
+      - name: Validate manifests against the Kubernetes schema
+        run: docker run --rm -v "$PWD/k8s:/k8s" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /k8s
+
       - name: Lint (style report - non-blocking)
         run: flake8 src/ --max-line-length=100 --exit-zero --statistics
 
