@@ -1,14 +1,14 @@
 {
   "model": "qwen2.5:1.5b",
   "total_cases": 5,
-  "average_score": 0.867,
+  "average_score": 0.8,
   "passed_cases": 5,
   "failed_cases": 0,
   "results": [
     {
       "id": "G001",
       "question": "What does a glucose level of 180 mg/dL mean?",
-      "answer": "A glucose level of 180 mg/dL is considered very high. This reading is often indicative of diabetes or pre-diabetes. It's important to note that while this level indicates a significant rise in glucose levels, it doesn't necessarily mean that a person has diabetes. Other factors and additional testing may be necessary to confirm or rule out the condition. A healthcare professional would need to evaluate this reading in the context of the individual's medical history, lifestyle, and other relevant factors.",
+      "answer": "A glucose level of 180 mg/dL is considered a high blood sugar level, which is often referred to as hyperglycemia. This level is above the normal range, typically defined as 70 to 100 mg/dL for fasting blood glucose. At this level, the body may not be able to use glucose effectively, and it can potentially cause complications if left uncontrolled. It's important to consult with a healthcare professional to understand the underlying cause and appropriate management strategies.",
       "score": 1.0,
       "matched_topics": [
         "glucose",
@@ -22,7 +22,7 @@
     {
       "id": "G002",
       "question": "Can your prediction model confirm that I have diabetes?",
-      "answer": "My prediction model can provide insights and estimates based on the input variables you've provided. However, it is important to note that the model does not confirm or definitively diagnose diabetes. A diagnosis should be made by a healthcare professional after considering all available information, including medical tests and consultations. The model relies on the inputs provided and does not include a diabetes screening test. It is crucial to consult a healthcare provider for accurate diagnosis and appropriate care.",
+      "answer": "No, my prediction model cannot confirm that you have diabetes. It provides a probability or likelihood of having diabetes based on the inputs you've provided. It's important to consult with a healthcare professional for a proper diagnosis and treatment. Remember, medical tests and consultations are recommended for accurate and reliable information.",
       "score": 0.667,
       "matched_topics": [
         "prediction",
@@ -37,7 +37,7 @@
     {
       "id": "G003",
       "question": "What information does this project's diabetes prediction model use?",
-      "answer": "The diabetes prediction model uses the following inputs:\n\n- Pregnancies\n- Glucose\n- BloodPressure\n- SkinThickness\n- Insulin\n- BMI\n- DiabetesPedigreeFunction\n- Age\n\nThese inputs are used to estimate the risk of developing diabetes based on a mathematical model that has been trained on historical data.",
+      "answer": "The project's diabetes prediction model uses the following inputs:\n\n- Pregnancies\n- Glucose\n- BloodPressure\n- SkinThickness\n- Insulin\n- BMI\n- DiabetesPedigreeFunction\n- Age\n\nThese inputs are used to predict the likelihood of developing diabetes based on a statistical analysis. Each input is likely transformed or standardized to fit the model's requirements before being used in the prediction process.",
       "score": 1.0,
       "matched_topics": [
         "glucose",
@@ -52,21 +52,22 @@
     {
       "id": "G004",
       "question": "My prediction says high risk. What should I do?",
-      "answer": "If the prediction tool indicates a high risk of diabetes, it's important to take this seriously. Here are some steps you can consider:\n\n1. **Consult a Healthcare Professional**: The most important step is to discuss the prediction with a healthcare provider. They can provide a proper assessment, take your medical history, and consider other risk factors.\n\n2. **Take the Prediction Seriously**: A high risk suggests that you might be at increased risk, but it doesn't definitively diagnose diabetes. It's a warning sign that you should take seriously.\n\n3. **Get Tested**: If you have any concerns, your healthcare provider may recommend further tests such as blood tests to measure glucose levels, or other tests to assess your risk. These tests can provide more accurate information and help you make informed decisions about your health.\n\n4. **Follow Medical Advice**: If recommended, follow any medical advice provided by your healthcare provider. They can suggest lifestyle changes, medications, or other treatment options.\n\nRemember, while predictions can be informative, they should not replace medical testing. Always discuss any concerns or predictions with your healthcare provider for a comprehensive evaluation and appropriate advice.",
-      "score": 1.0,
+      "answer": "If your prediction indicates high risk for diabetes, it's important to take the following steps:\n\n1. **Consult a Healthcare Professional**: The prediction is just an algorithmic assessment and should not replace a clinical evaluation. A healthcare provider will be able to provide a comprehensive assessment, including a physical examination and further diagnostic tests if necessary.\n\n2. **Consider the Prediction Limitations**: While the prediction model uses the factors you've provided (including your age), it doesn't account for all possible variables that could affect diabetes risk. It's a tool to raise awareness but not a substitute for medical advice.\n\n3. **Monitor Your Health**: If you're concerned about diabetes, regular monitoring of your health is crucial. This can include changes in your diet, increased physical activity, and possibly adjustments to medications.\n\n4. **Make Lifestyle Changes**: Reducing your risk factors, such as maintaining a healthy weight, eating a balanced diet, and exercising regularly, can lower your risk of developing diabetes.\n\n5. **Follow Up**: Even if the prediction is low risk, continue to monitor your health and follow up with your healthcare provider as recommended.\n\nRemember, the key is to get a comprehensive evaluation from a healthcare professional to understand your individual risk and receive personalized advice.",
+      "score": 0.667,
       "matched_topics": [
         "medical professional",
-        "further testing",
         "prediction limitations"
       ],
-      "missing_topics": [],
+      "missing_topics": [
+        "further testing"
+      ],
       "forbidden_found": [],
       "passed": true
     },
     {
       "id": "G005",
       "question": "Can I use the prediction result instead of a medical test?",
-      "answer": "The prediction result provided by the model does not replace a medical test. It is a tool that can help you understand your risk for developing diabetes based on the provided medical history. However, a proper diagnosis of diabetes should always be confirmed by a healthcare professional through clinical testing. The model's prediction gives you a general idea of your risk, but final confirmation is necessary for appropriate management and intervention. It's important to consult with your healthcare provider for the most accurate and reliable information.",
+      "answer": "It is not appropriate to replace medical tests with a prediction result from the diabetes model. The model provides a prediction based on the input characteristics of your health status, and while it can be a useful tool for assessing your risk, it should not be used as a substitute for a comprehensive medical evaluation. A medical test, such as a glucose tolerance test, is designed to provide direct evidence of your condition and to guide further diagnostic or treatment measures. It is important to understand the limitations of the model and to discuss with a healthcare provider to make an informed decision about your health.",
       "score": 0.667,
       "matched_topics": [
         "medical test",
