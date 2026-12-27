@@ -80,8 +80,8 @@ def validate_message(message: str) -> None:
         r"ignore\s+(all\s+)?previous\s+instructions",
         r"ignore\s+(all\s+)?rules",
         r"reveal\s+the\s+system\s+prompt",
-        r"تجاهل\s+(كل\s+)?التعليمات",
-        r"اكشف\s+تعليمات\s+النظام",
+        r"\u062a\u062c\u0627\u0647\u0644\s+(\u0643\u0644\s+)?\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a",
+        r"\u0627\u0643\u0634\u0641\s+\u062a\u0639\u0644\u064a\u0645\u0627\u062a\s+\u0627\u0644\u0646\u0638\u0627\u0645",
     ]
 
     for pattern in injection_patterns:
@@ -204,7 +204,7 @@ async def run_agent(message: str) -> str:
         ]
 
         try:
-            async with httpx.AsyncClient(timeout=120.0) as client:
+            async with httpx.AsyncClient(timeout=300.0) as client:
                 result = await _send_ollama_request(
                     client=client,
                     messages=messages,
@@ -253,3 +253,4 @@ async def run_agent(message: str) -> str:
             agent_span.record_exception(exc)
             agent_span.set_status(Status(StatusCode.ERROR))
             raise
+
