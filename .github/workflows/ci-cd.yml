@@ -1,3 +1,4 @@
+
 name: ML Service CI/CD
 
 on:
@@ -38,6 +39,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
+
       - run: pip freeze
 
       - name: Lint (blocking - real errors only)
@@ -45,7 +47,7 @@ jobs:
 
       - name: Validate Kubernetes YAML
         run: python -c "import yaml,glob; [list(yaml.safe_load_all(open(f))) for f in glob.glob('k8s/*.yaml')]"
-        
+
       - name: Validate manifests against the Kubernetes schema
         run: docker run --rm -v "$PWD/k8s:/k8s" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /k8s
 
@@ -100,10 +102,38 @@ jobs:
       - name: Start Ollama and pull the deployed model
         run: |
           set -euo pipefail
+
           MODEL=$(python -c "from llm_eval.evaluate import deployed_model; print(deployed_model())")
+
           docker run -d --name ollama -p 11434:11434 ollama/ollama:0.40.21
-          for i in $(seq 1 30); do curl -fs http://127.0.0.1:11434 && break; sleep 2; done
+
+          echo "Waiting for Ollama server..."
+          READY=0
+
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            docker logs ollama
+            echo "Ollama server failed to start."
+            exit 1
+          fi
+
+          echo "Pulling model: $MODEL"
           docker exec ollama ollama pull "$MODEL"
+
+          echo "Warming up model..."
+          curl -fsS --max-time 300 \
+            http://127.0.0.1:11434/api/generate \
+            -d "{\"model\":\"$MODEL\",\"prompt\":\"Reply with OK\",\"stream\":false}" \
+            -o /tmp/ollama-warmup.json
+
+          python -c "import json; d=json.load(open('/tmp/ollama-warmup.json')); assert d.get('response','').strip(), 'Empty Ollama response'; print('Ollama model is ready.')"
 
       - name: Evaluate against the baseline (blocks a worse change)
         env:
@@ -183,7 +213,7 @@ jobs:
           tags: ${{ env.LOCAL_IMAGE }}
           cache-to: type=gha,mode=max
           build-args: |
-           CACHEBUST=${{ github.run_id }}-${{ github.run_attempt }}
+            CACHEBUST=${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Trivy scan of the built image (fails on CRITICAL/HIGH)
         # Pin to a released version; check https://github.com/aquasecurity/trivy-action/releases
@@ -255,7 +285,7 @@ jobs:
           IMAGE=$(echo "${REGISTRY}/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
           NEW="${IMAGE}:sha-${{ github.sha }}"
           sed -i -E "s|^( *image: ).*|\1${NEW}|" k8s/deployment.yaml
-          grep -q "image: ${NEW}" k8s/deployment.yaml   # fail loudly if nothing changed
+          grep -q "image: ${NEW}" k8s/deployment.yaml
           echo "Deployment image set to ${NEW}"
 
       - name: Commit and push
