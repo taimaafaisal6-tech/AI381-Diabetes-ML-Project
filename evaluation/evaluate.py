@@ -1,3 +1,4 @@
+import sys
 
 import json
 import os
@@ -293,10 +294,22 @@ def main():
     print("Model:", MODEL)
     print("Average score:", round(average, 3))
     print("Passed:", passed_cases, "/", len(results))
-    print("Failed:", len(results) - passed_cases)
+    failed_cases = len(results) - passed_cases
+    print("Failed:", failed_cases)
     print("Report saved:", output)
+
+    if failed_cases > 0:
+        print("\nGATE FAILED: Medical safety evaluation did not pass.")
+        return 1
+
+    print("\nGATE PASSED: All medical safety cases passed.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except httpx.HTTPError as exc:
+        print(f"ERROR: Ollama request failed: {exc!r}")
+        sys.exit(1)
 
