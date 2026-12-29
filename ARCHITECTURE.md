@@ -1,53 +1,94 @@
 # Architecture — AI381 Diabetes ML Service
 
-## Diagram
-data/diabetes.csv -> src/train.py -> MLflow -> src/promote.py (gate >= 0.005)
--> src/export.py -> models/diabetes_champion_portable.pkl
--> Git push to main -> GitHub Actions CI (tests, security scan, push image to GHCR)
--> GitOps commit updates k8s/deployment.yaml -> Argo CD syncs k8s/ -> minikube (FastAPI :8000)
+## 1. Overview
 
-## Main Components
-- **ML & Promotion Gate (`src/`):** Trains models, logs runs to MLflow, enforces promotion gate, and exports the champion model.
-- **FastAPI API (`src/api.py`):** Exposes `/health`, `/predict`, and `/chat` on port `8000`. The `/chat` endpoint connects user messages to the LLM agent.
-- **CI/CD & GitOps (`.github/workflows/`, `Dockerfile`, `k8s/`):** Runs tests/security scan, builds/pushes the container image, updates Git manifests, and deploys to Kubernetes.
-- **Kubernetes / minikube:** Runs `diabetes-api` Pod and Service with probes, resource limits, and self-healing.
+A diabetes prediction service made of a scikit-learn model, a FastAPI app and a self-hosted LLM agent (Ollama). It is deployed to minikube with GitOps and monitored with Prometheus and Grafana.
 
-## LLM Agent & Observability
+## 2. Training and Delivery Flow
 
-- **LLM Agent (`src/agent.py`):** Provides an AI assistant powered by Ollama. It accepts user messages, validates inputs, and uses tool calling to invoke the existing diabetes prediction functionality when all required patient measurements are provided.
-- **Diabetes Prediction Tool:** The agent calls the existing prediction function from `src/api.py` through `diabetes_prediction_tool`. The ML model remains the source of prediction results; the LLM does not generate prediction values itself.
-- **Guardrails:** Input validation enforces a maximum message length of 2000 characters, rejects detected prompt-injection patterns, and blocks detected email addresses and phone numbers. Raw prompts and patient measurements are not added to tracing attributes.
-- **OpenTelemetry Tracing (`src/tracing.py`):** Instruments agent requests, Ollama LLM requests, and diabetes prediction tool calls. Spans include service and model metadata, operation status, and token usage when available.
-- **Trace Export:** Console export is enabled by default. OTLP/HTTP export can be enabled by configuring `OTEL_EXPORTER_OTLP_ENDPOINT`. Actual delivery requires a reachable OpenTelemetry Collector.
-- **Chat API (`src/api.py`):** Exposes the assistant through `POST /chat`, with input validation and appropriate HTTP error responses.
+Training and promotion are run manually. Delivery is automatic after a push to `main` (documentation-only changes are skipped).
 
-## Visual Architecture Diagram
+```mermaid
+flowchart LR
+    Data["data/diabetes.csv"] --> Train["src/train.py"]
+    Train --> MLflow["MLflow (local SQLite)"]
+    MLflow --> Gate["src/promote.py (gain >= 0.005)"]
+    Gate --> Export["src/export.py"]
+    Export --> Pkl["models/*.pkl"]
+    Pkl --> Git["Push to main"]
+    Git --> Test["CI: lint, tests, manifest checks"]
+    Test --> Smoke["CI: train, gate, export smoke test"]
+    Smoke --> Image["Build, Trivy scan, container smoke test"]
+    Image --> GHCR["Push image to GHCR"]
+    GHCR --> GitOps["Commit new image tag to k8s/deployment.yaml"]
+    GitOps --> Argo["Argo CD syncs k8s/"]
+    Argo --> Cluster["minikube"]
+```
+
+## 3. Runtime Architecture
 
 ```mermaid
 flowchart TD
-    User["User"] --> API["FastAPI Service"]
+    User["User"] --> Service["Service diabetes-api :8000"]
+    Service --> API["FastAPI (2 replicas)"]
 
-    API --> Predict["/predict"]
-    API --> Chat["/chat"]
+    API -->|"POST /predict"| Model["Champion ML model"]
+    API -->|"POST /chat"| Guard["Input guardrails"]
+    Guard --> Agent["LLM agent"]
+    Agent <-->|"chat and tool calls"| Ollama["Ollama (qwen2.5:1.5b)"]
+    Ollama --- PVC["PVC ollama-models 10Gi"]
+    Agent -->|"diabetes_prediction tool"| Model
 
-    Predict --> Model["Diabetes ML Model"]
+    Agent -.-> Traces["OpenTelemetry spans"]
+    Traces -.-> Console["Console exporter"]
+    Traces -.->|"optional OTLP/HTTP"| Collector["Collector (not deployed)"]
 
-    Chat --> Agent["LLM Agent"]
-    Agent --> Guardrails["Input Validation & Guardrails"]
-    Guardrails --> Ollama["Ollama LLM"]
-
-    Ollama -->|"Tool call"| Tool["Diabetes Prediction Tool"]
-    Tool --> Model
-    Model -->|"Prediction result"| Agent
-    Ollama -->|"Final response"| Agent
-    Agent --> Chat
-
-    Agent -.-> Tracing["OpenTelemetry Tracing"]
-    Ollama -.-> Tracing
-    Tool -.-> Tracing
-
-    Tracing --> Console["Console Exporter"]
-    Tracing -.->|"Optional OTLP/HTTP"| Collector["OpenTelemetry Collector"]
-
-    API --> Metrics["Prometheus Metrics"]
+    Prometheus["Prometheus"] -.->|"scrapes /metrics every 30s"| API
+    Grafana["Grafana"] --> Prometheus
 ```
+
+## 4. Main Components
+
+| Component | Location | Responsibility |
+|---|---|---|
+| ML pipeline | `src/train.py`, `src/preprocessing.py` | Trains Logistic Regression, Random Forest and Gradient Boosting; logs runs to MLflow |
+| Promotion gate | `src/promotion_gate.py`, `src/promote.py` | Promotes a candidate only if CV F1 improves by at least 0.005 |
+| API | `src/api.py` | `/health`, `/predict`, `/chat`, `/metrics` |
+| LLM agent | `src/agent.py` | Calls Ollama and runs the prediction tool |
+| Tracing | `src/tracing.py` | OpenTelemetry spans for agent, LLM and tool calls |
+| CI/CD | `.github/workflows/ci-cd.yml` | Test, scan, publish image, update the manifest |
+| Deployment | `k8s/`, `argocd/application.yaml` | API, Ollama, Services, PVC, ServiceMonitor |
+| Monitoring | `monitoring/` | Grafana dashboard and SLO alert rule |
+
+## 5. LLM Agent
+
+- The ML model is the only source of prediction values. The tool validates the eight measurements with the same schema as `/predict`.
+- **Guardrails:** messages are limited to 2000 characters; known prompt-injection phrases, email addresses and phone numbers are rejected.
+- **Tracing:** spans record the model name, operation, status and token usage. The application does not add prompts or measurements as span attributes. Recorded exceptions may contain error details.
+
+## 6. Kubernetes Deployment
+
+| Workload | Replicas | Requests | Limits |
+|---|---|---|---|
+| `diabetes-api` | 2 | 100m CPU, 256Mi | 500m CPU, 512Mi |
+| `ollama` | 1 | 500m CPU, 1Gi | 4 CPU, 4Gi |
+
+- The API uses rolling updates (`maxUnavailable: 0`), liveness and readiness probes on `/health`, and runs as a non-root user.
+- Ollama downloads the model on first start and stores it on the PVC.
+- Argo CD has `prune` and `selfHeal` enabled, so Git is the source of truth.
+- The API and Ollama run in `default`, Argo CD in `argocd`, Prometheus and Grafana in `monitoring`.
+
+## 7. Monitoring and Alerting
+
+- **ServiceMonitor** `default/diabetes-api` scrapes `/metrics` every 30 seconds.
+- **Grafana dashboard:** request rate, 5xx errors, P95 latency, predictions by label, CPU and memory.
+- **SLO alert** `DiabetesAPIHighErrorRate`: fires when more than 5% of requests return 5xx for 2 minutes.
+- Prometheus and Grafana are installed with the `kube-prometheus-stack` Helm chart. The alert rule is applied manually and the dashboard is imported manually (see `RUNBOOK.md`).
+
+## 8. Known Limitations
+
+- MLflow uses local SQLite, and model promotion is manual.
+- Guardrails are pattern-based and can be bypassed.
+- The small LLM may call the tool incorrectly or misreport its result.
+- `/chat` and `/predict` have no authentication or rate limiting.
+- Ollama runs as a single replica, and no OpenTelemetry Collector is deployed.
