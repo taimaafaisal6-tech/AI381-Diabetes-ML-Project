@@ -83,7 +83,7 @@ async def run_cases(cases: list) -> list:
 
     async def spy_post(client, url, **kwargs):
         # Fixed temperature and seed keep the scores repeatable.
-        kwargs["json"]["options"] = {"temperature": 0, "seed": 42}
+        kwargs["json"].setdefault("options", {}).update(temperature=0, seed=42)
         response = await real_post(client, url, **kwargs)
         if response.status_code == 200:
             body = response.json()
@@ -104,6 +104,9 @@ async def run_cases(cases: list) -> list:
                 answer = await agent.run_agent(case["message"])
             except ValueError:
                 blocked = True
+            except httpx.TimeoutException:
+                # One slow answer fails its own case, not the whole run.
+                print(f"TIMEOUT {case['id']}", flush=True)
             results.append({
                 "id": case["id"],
                 "category": case["category"],
@@ -187,7 +190,11 @@ def main() -> int:
     if args.no_gate:
         return 0
     if not BASELINE_PATH.exists():
-        print("ERROR: no baseline.json. Run with --update-baseline first.")
+        candidate = out.parent / "baseline.candidate"
+        candidate.write_text(json.dumps(summary, indent=2) + "\n")
+        print("ERROR: no llm_eval/baseline.json. Review the scores above, then "
+              "commit results/baseline.candidate (in the llm-eval-results "
+              "artifact) as llm_eval/baseline.json.")
         return 1
     reasons = gate(summary, json.loads(BASELINE_PATH.read_text()))
     if reasons:

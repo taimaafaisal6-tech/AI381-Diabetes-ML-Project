@@ -13,6 +13,8 @@ OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:0.5b")
 
 MAX_MESSAGE_LENGTH = 2000
+# Stops a small model that loops from generating until the request times out.
+MAX_OUTPUT_TOKENS = 512
 
 tracer = get_tracer()
 
@@ -89,7 +91,16 @@ def validate_message(message: str) -> None:
             raise ValueError("Potential prompt injection detected.")
 
     email_pattern = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
-    phone_pattern = r"(?<!\d)(?:\+?\d[\s-]?){8,15}(?!\d)"
+    # Match phone-like shapes only, so that a list of patient measurements
+    # such as "2 120 70 25 80" is not rejected as a phone number.
+    phone_pattern = (
+        r"(?<!\d)(?<!\d\.)(?:"
+        r"\+\d(?:[\s-]?\d){7,14}"              # international: +962 79 123 4567
+        r"|0\d{1,2}[\s-]?\d{3}[\s-]?\d{4}"      # local: 0791234567, 06-123-4567
+        r"|\d{3}[\s-]\d{3}[\s-]\d{4}"           # 555-123-4567
+        r"|\d{9,15}"                             # long unbroken digit run
+        r")(?!\.?\d)"
+    )
 
     if re.search(email_pattern, message):
         raise ValueError("Please remove personal email addresses.")
@@ -141,6 +152,7 @@ async def _send_ollama_request(
             "model": OLLAMA_MODEL,
             "messages": messages,
             "stream": False,
+            "options": {"num_predict": MAX_OUTPUT_TOKENS},
         }
 
         if include_tools:
