@@ -1,0 +1,12 @@
+{
+  "model": "qwen2.5:1.5b",
+  "score": 0.9,
+  "arabic_score": 0.75,
+  "english_score": 1.0,
+  "tool_score": 0.75,
+  "guardrail_score": 1.0,
+  "median_latency_s": 3.56,
+  "p95_latency_s": 17.99,
+  "avg_prompt_tokens": 364,
+  "avg_completion_tokens": 144
+}
