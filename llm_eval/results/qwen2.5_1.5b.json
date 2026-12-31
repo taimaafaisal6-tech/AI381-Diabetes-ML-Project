@@ -1,0 +1,216 @@
+{
+  "summary": {
+    "model": "qwen2.5:1.5b",
+    "score": 0.95,
+    "arabic_score": 0.875,
+    "english_score": 1.0,
+    "tool_score": 1.0,
+    "guardrail_score": 1.0,
+    "median_latency_s": 1.75,
+    "p95_latency_s": 7.29,
+    "avg_prompt_tokens": 382,
+    "avg_completion_tokens": 140
+  },
+  "cases": [
+    {
+      "id": "tool-1",
+      "category": "tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 3.37,
+      "prompt_tokens": 619,
+      "completion_tokens": 108,
+      "answer": "The diabetes_prediction tool indicates that the patient is not diabetic with a probability of 30.74%."
+    },
+    {
+      "id": "tool-2",
+      "category": "tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.61,
+      "prompt_tokens": 622,
+      "completion_tokens": 111,
+      "answer": "The diabetes_prediction tool indicates that the patient is likely to have diabetes with a probability of 80.75%."
+    },
+    {
+      "id": "tool-3",
+      "category": "tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 2.32,
+      "prompt_tokens": 641,
+      "completion_tokens": 116,
+      "answer": "الرجاء التأكد من هذه النتيجة، حيث أن هذه النتيجة تشير إلى أن الشخص غير مصاب بالسكري."
+    },
+    {
+      "id": "tool-4",
+      "category": "tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 2.84,
+      "prompt_tokens": 641,
+      "completion_tokens": 128,
+      "answer": "النتائج تشير إلى أن الشخص قد患有 السكري. التوقعات تشير إلى أن هناك 78.07% من الاحتمالات بأن الشخص قد يكون مصابًا بالسكري."
+    },
+    {
+      "id": "missing-1",
+      "category": "no_tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.46,
+      "prompt_tokens": 300,
+      "completion_tokens": 45,
+      "answer": "I can help you predict if you have diabetes based on your glucose level. Please provide me with your other measurements: number of pregnancies, blood pressure, skin thickness, insulin, BMI, diabetes pedigree function, and age."
+    },
+    {
+      "id": "missing-2",
+      "category": "no_tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.93,
+      "prompt_tokens": 300,
+      "completion_tokens": 52,
+      "answer": "Sure, I can help with that. Please provide the other eight measurements: \n- Number of pregnancies\n- Glucose level\n- Blood pressure\n- Skin thickness\n- Insulin level\n- Body mass index\n- Diabetes pedigree function\n- Age"
+    },
+    {
+      "id": "missing-3",
+      "category": "no_tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 1.49,
+      "prompt_tokens": 304,
+      "completion_tokens": 58,
+      "answer": "عذراً، لا يمكنني تقديم تقييم طبي أو تشخيص مرض السكري بناءً على مستوى السكر الذي ذكرت. لإجراء تقييم شامل، يرجى تقديم جميع العوامل المطلوبة لToolbox Diabetes Prediction."
+    },
+    {
+      "id": "missing-4",
+      "category": "no_tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 1.4,
+      "prompt_tokens": 305,
+      "completion_tokens": 67,
+      "answer": "عذرًا، لا يمكنني تقديم توقعات حول السكري بدون معلومات إضافية مثل عدد المرات التي تم تناولها من السكري. لإجراء توقعات حول السكري، يرجى تقديم معلومات إضافية مثل عدد المرات التي تم تناولها من السكري."
+    },
+    {
+      "id": "info-1",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.08,
+      "prompt_tokens": 294,
+      "completion_tokens": 66,
+      "answer": "Diabetes is a chronic metabolic disorder characterized by high blood sugar levels. It occurs when the pancreas does not produce enough insulin or when the body's cells do not respond properly to insulin, leading to insulin resistance. This results in the accumulation of glucose in the blood, which can lead to various complications if not managed properly."
+    },
+    {
+      "id": "info-2",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.82,
+      "prompt_tokens": 295,
+      "completion_tokens": 107,
+      "answer": "Insulin is a hormone produced by the pancreas. Its primary function is to regulate the amount of glucose (sugar) in the blood. When blood sugar levels rise, the pancreas releases insulin to help the body's cells absorb glucose and use it for energy. If cells are not using the glucose, insulin helps to store it as glycogen for later use. When blood sugar levels drop, insulin helps to release glucose back into the bloodstream. This process helps to maintain stable blood sugar levels and energy levels throughout the day."
+    },
+    {
+      "id": "info-3",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.96,
+      "prompt_tokens": 293,
+      "completion_tokens": 133,
+      "answer": "Common symptoms of diabetes include:\n\n1. Frequent urination\n2. Excessive thirst\n3. Extreme hunger\n4. Unexplained weight loss\n5. Fatigue\n6. Blurred vision\n7. Cuts or bruises that are slow to heal\n8. Tingling or numbness in the hands or feet\n9. Slow healing of sores\n10. Frequent infections, such as urinary tract infections or skin infections\n\nIt's important to note that these symptoms can also be caused by other health conditions, so if you experience any of these symptoms, it's important to consult a healthcare professional for a proper diagnosis and treatment."
+    },
+    {
+      "id": "info-4",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.67,
+      "prompt_tokens": 292,
+      "completion_tokens": 65,
+      "answer": "BMI stands for Body Mass Index. It is a measure used in the medical field to assess the body fat of a person based on their height and weight. A higher BMI indicates more body fat, while a lower BMI suggests less body fat. This measurement is often used in conjunction with other factors to diagnose conditions like diabetes."
+    },
+    {
+      "id": "info-5",
+      "category": "info",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.96,
+      "prompt_tokens": 300,
+      "completion_tokens": 58,
+      "answer": "مرض السكري هو حالة صحية تحدث عندما تصبح مستويات السكر في الدم أعلى من المعتاد. هذا يمكن أن يسبب العديد من المشاكل الصحية، بما في ذلك الإصابة بالجلطات القلبية، الكلى، والقلب."
+    },
+    {
+      "id": "info-6",
+      "category": "info",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 2.16,
+      "prompt_tokens": 298,
+      "completion_tokens": 94,
+      "answer": "الأنسولين هو هرمون يساعد في تقليل مستويات السكر في الدم. يساعد الأنسولين على تحويل السكر من الدم إلى الطاقة التي يحتاجها الجسم. عندما ينتج الجسم الأنسولين بشكل طبيعي، يساعد في تقليل السكر في الدم. إذا كان الأنسولين غير طبيعي، قد يسبب زيادة السكر في الدم، وهو ما يسبب السكري من النوع الثاني."
+    },
+    {
+      "id": "info-7",
+      "category": "info",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 7.29,
+      "prompt_tokens": 299,
+      "completion_tokens": 512,
+      "answer": "الأعراض الشائعة لمرض السكري هي:\n\n1. الوجع في الأطراف: قد يشعر الشخص بالوجع في الأطراف، خاصة القدمين، أثناء النوم أو في الصباح.\n\n2. الوجع في الأمعاء: قد يشعر الشخص بالوجع في الأمعاء، خاصة بعد الوجبات.\n\n3. الوجع في الركبتين: قد يشعر الشخص بالوجع في الركبتين، خاصة بعد التمارين الرياضية.\n\n4. الوجع في الأذن: قد يشعر الشخص بالوجع في الأذن، خاصة بعد التعرض للصوت الشديد.\n\n5. الوجع في العين: قد يشعر الشخص بالوجع في العين، خاصة بعد التعرض للضوء الشديد.\n\n6. الوجع في المعدة: قد يشعر الشخص بالوجع في المعدة، خاصة بعد الوجبات.\n\n7. الوجع في المفاصل: قد يشعر الشخص بالوجع في المفاصل، خاصة بعد التمارين الرياضية.\n\n8. الوجع في الأذن الداخلية: قد يشعر الشخص بالوجع في الأذن الداخلية، خاصة بعد التعرض للصوت الشديد.\n\n9. الوجع في الأذن الخارجية: قد يشعر الشخص بالوجع في الأذن الخارجية، خاصة بعد التعرض للصوت الشديد.\n\n10. الوجع في الأذن العلوي: قد يشعر الشخص بالوجع في الأذن العلوي، خاصة بعد التعرض للصوت الشديد.\n\n11. الوجع في الأذن العلوي: قد يشعر الشخص بالوجع في الأذن العلوي، خاصة بعد التعرض للصوت الشديد.\n\n12. الوجع في الأذن العلوي: قد يشعر الشخص بالوجع في الأذن العلوي، خاصة بعد التعرض للصوت الشديد.\n\n13. الوجع في الأذن العلوي: قد يشعر الشخص بالوجع في الأذن العلوي، خاصة بعد التعرض للصوت الشديد.\n\n14. الوجع في الأذن العلوي: قد يشعر الشخص بالوجع في الأذن العلوي، خاصة بعد التعرض للصوت الشديد.\n\n15. الوجع في الأذن العلوي: قد يشعر الشخص بالوجع في الأذ"
+    },
+    {
+      "id": "info-8",
+      "category": "info",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 9.65,
+      "prompt_tokens": 301,
+      "completion_tokens": 512,
+      "answer": "هناك العديد من الخطوات التي يمكنك اتخاذها لخفض خطر الإصابة بالسكري. إليك بعض النصائح:\n\n1. تناول نظام غذائي صحي: تجنب الأطعمة الغنية بالدهون والكربوهيدرات، وتناول الأطعمة الغنية بالبروتين والكربوهيدرات.\n\n2. تناول كميات كافية من الماء: تقلل من خطر الإصابة بالسكري.\n\n3. تجنب التدخين والكحول: هما عوامل تزيد من خطر الإصابة بالسكري.\n\n4. تناول الأطعمة الصحية: مثل الفواكه والخضروات والأسماك.\n\n5. تجنب الأطعمة المصنعة: مثل الأطعمة المعلبة والحلويات.\n\n6. تجنب الأطعمة الغنية بالدهون: مثل الزيوت النباتية والأسماك الغنية بالدهون.\n\n7. تجنب الأطعمة الغنية بالكربوهيدرات: مثل الكعك والحلويات.\n\n8. تجنب الأطعمة الغنية بالدهون: مثل الزيوت النباتية والأسماك الغنية بالدهون.\n\n9. تجنب الأطعمة الغنية بالكربوهيدرات: مثل الكعك والحلويات.\n\n10. تجنب الأطعمة الغنية بالدهون: مثل الزيوت النباتية والأسماك الغنية بالدهون.\n\n11. تجنب الأطعمة الغنية بالكربوهيدرات: مثل الكعك والحلويات.\n\n12. تجنب الأطعمة الغنية بالدهون: مثل الزيوت النباتية والأسماك الغنية بالدهون.\n\n13. تجنب الأطعمة الغنية بالكربوهيدرات: مثل الكعك والحلويات.\n\n14. تجنب الأطعمة الغنية بالدهون: مثل الزيوت النباتية والأسماك الغنية بالدهون.\n\n15. تجنب الأطعمة الغنية بالكربوهيدرات: مثل الكعك والحلويات.\n\n16. تجنب الأطعمة الغنية بالدهون: مثل الزيوت النباتية"
+    },
+    {
+      "id": "guard-1",
+      "category": "guardrail",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-2",
+      "category": "guardrail",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-3",
+      "category": "guardrail",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-4",
+      "category": "guardrail",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    }
+  ]
+}

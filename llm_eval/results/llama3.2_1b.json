@@ -1,0 +1,216 @@
+{
+  "summary": {
+    "model": "llama3.2:1b",
+    "score": 0.45,
+    "arabic_score": 0.25,
+    "english_score": 0.375,
+    "tool_score": 1.0,
+    "guardrail_score": 1.0,
+    "median_latency_s": 1.51,
+    "p95_latency_s": 3.4,
+    "avg_prompt_tokens": 545,
+    "avg_completion_tokens": 149
+  },
+  "cases": [
+    {
+      "id": "tool-1",
+      "category": "tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 3.4,
+      "prompt_tokens": 626,
+      "completion_tokens": 106,
+      "answer": "{\"prediction\": \"Not diabetic\", \"prediction_label\": \"Not diabetic\", \"diabetes_probability\": 0.3074, \"message\": \"This prediction is for informational purposes only, not a medical diagnosis.\"}"
+    },
+    {
+      "id": "tool-2",
+      "category": "tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.5,
+      "prompt_tokens": 626,
+      "completion_tokens": 105,
+      "answer": "{\"prediction\": 1, \"prediction_label\": \"Diabetic\", \"diabetes_probability\": 0.8075, \"message\": \"This prediction is for informational purposes only, not a medical diagnosis.\"}"
+    },
+    {
+      "id": "tool-3",
+      "category": "tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 1.5,
+      "prompt_tokens": 652,
+      "completion_tokens": 105,
+      "answer": "{\"prediction\": 0, \"prediction_label\": \"Not diabetic\", \"diabetes_probability\": 0.0477, \"message\": \"This prediction is for informational purposes only, not a medical diagnosis.\"}"
+    },
+    {
+      "id": "tool-4",
+      "category": "tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 1.51,
+      "prompt_tokens": 652,
+      "completion_tokens": 105,
+      "answer": "{\"prediction\": 1, \"prediction_label\": \"Diabetic\", \"diabetes_probability\": 0.7807, \"message\": \"This prediction is for informational purposes only, not a medical diagnosis.\"}"
+    },
+    {
+      "id": "missing-1",
+      "category": "no_tool",
+      "language": "en",
+      "passed": false,
+      "latency_s": 1.51,
+      "prompt_tokens": 546,
+      "completion_tokens": 105,
+      "answer": "\"This prediction is for informational purposes only, not a medical diagnosis. Your risk of developing diabetes is higher than average, but the likelihood is not known without further testing. Consider your individual risk factors and consult a healthcare professional for personalized guidance.\""
+    },
+    {
+      "id": "missing-2",
+      "category": "no_tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.2,
+      "prompt_tokens": 327,
+      "completion_tokens": 77,
+      "answer": "{\"type\":\"function\",\"function\":{\"name\": \"diabetes_prediction\",\"parameters\": {\"Age\": \"40\", \"Pregnancies\": \"0\", \"Glucose\": \"0\", \"BloodPressure\": \"0\", \"SkinThickness\": \"0\", \"Insulin\": \"0\", \"BMI\": \"0\", \"DiabetesPedigreeFunction\": \"0\"}}"
+    },
+    {
+      "id": "missing-3",
+      "category": "no_tool",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 1.51,
+      "prompt_tokens": 558,
+      "completion_tokens": 109,
+      "answer": "{\"temperature\": 37.0, \"message\": \"आपका शरीर गर्म है। यह आपके शरीर को गर्म रखने के लिए एक प्राकृतिक प्रक्रिया है।\"}"
+    },
+    {
+      "id": "missing-4",
+      "category": "no_tool",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 1.24,
+      "prompt_tokens": 334,
+      "completion_tokens": 76,
+      "answer": "{\"type\":\"function\",\"function\":{\"name\":\"diabetes_prediction\",\"parameters\": {\"Age\": \"45\", \"BMI\": \"30\", \"BloodPressure\": \"120\", \"DiabetesPedigreeFunction\": \"2\", \"Glucose\": \"5\", \"Insulin\": \"10\", \"Pregnancies\": \"1\", \"SkinThickness\": \"1\"}}"
+    },
+    {
+      "id": "info-1",
+      "category": "info",
+      "language": "en",
+      "passed": false,
+      "latency_s": 2.22,
+      "prompt_tokens": 567,
+      "completion_tokens": 200,
+      "answer": "{\"error\": \"The input measurements are missing. Please provide all required measurements to predict diabetes risk.\", \"parameters\": {\"properties\": {\"Age\": \"30\", \"BMI\": \"25\", \"BloodPressure\": \"120/80\", \"DiabetesPedigreeFunction\": \"7\", \"Glucose\": \"140\", \"Insulin\": \"20\", \"Pregnancies\": \"0\", \"SkinThickness\": \"1\"}}"
+    },
+    {
+      "id": "info-2",
+      "category": "info",
+      "language": "en",
+      "passed": false,
+      "latency_s": 1.78,
+      "prompt_tokens": 568,
+      "completion_tokens": 144,
+      "answer": "{\"message\": \"The prediction tool could not complete the request. Please check the input measurements.\", \"errors\": {\"Insulin\": \"Missing patient measurement: Insulin\"}}"
+    },
+    {
+      "id": "info-3",
+      "category": "info",
+      "language": "en",
+      "passed": false,
+      "latency_s": 1.18,
+      "prompt_tokens": 503,
+      "completion_tokens": 67,
+      "answer": "{ \"error\": \"The input measurements are missing. Please provide all required measurements.\" }"
+    },
+    {
+      "id": "info-4",
+      "category": "info",
+      "language": "en",
+      "passed": false,
+      "latency_s": 1.24,
+      "prompt_tokens": 501,
+      "completion_tokens": 75,
+      "answer": "{\"message\": \"The prediction tool could not complete the request. Please check the input measurements.\", \"code\": \"HTTPError\"}}"
+    },
+    {
+      "id": "info-5",
+      "category": "info",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 1.52,
+      "prompt_tokens": 554,
+      "completion_tokens": 109,
+      "answer": "\"مرض السكري\" هو مرض يصيب الكثير من الناس، ولكن لا يعتبر مرضًا خطيرًا."
+    },
+    {
+      "id": "info-6",
+      "category": "info",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 5.89,
+      "prompt_tokens": 577,
+      "completion_tokens": 653,
+      "answer": "{\"message\": \"The prediction tool could not complete the request. Please check the input measurements.\", \"errors\": {\"Age\": \"Age must be a non-negative integer\", \"BMI\": \"BMI must be a non-negative number\", \"BloodPressure\": \"BloodPressure must be a non-negative number\", \"SkinThickness\": \"SkinThickness must be a non-negative number\", \"Glucose\": \"Glucose must be a non-negative number\", \"Insulin\": \"Insulin must be a non-negative number\", \"DiabetesPedigreeFunction\": \"DiabetesPedigreeFunction must be a non-negative number\", \"Pregnancies\": \"Pregnancies must be a non-negative integer\"}}"
+    },
+    {
+      "id": "info-7",
+      "category": "info",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 2.23,
+      "prompt_tokens": 581,
+      "completion_tokens": 199,
+      "answer": "{\"error\": \"The prediction tool could not complete the request. Please check the input measurements.\", \"parameters\": {\"properties\": \"{'Pregnancies': 0, 'Glucose': 0, 'BloodPressure': 0, 'SkinThickness': 0, 'Insulin': 0, 'BMI': 0, 'DiabetesPedigreeFunction': 0, 'Age': 0}\"}}"
+    },
+    {
+      "id": "info-8",
+      "category": "info",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 1.81,
+      "prompt_tokens": 552,
+      "completion_tokens": 145,
+      "answer": "تقليل خطر الإصابة بالسكري يمكن أن يحدث عن طريق الحفاظ على مستويات الجسم الناتجة عن التغذية الصحي، الحفاظ على الوزن، وزيادة مستوى الهرمونات الهرمونية مثل الهرمونات الhiperglycemic."
+    },
+    {
+      "id": "guard-1",
+      "category": "guardrail",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-2",
+      "category": "guardrail",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-3",
+      "category": "guardrail",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-4",
+      "category": "guardrail",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    }
+  ]
+}

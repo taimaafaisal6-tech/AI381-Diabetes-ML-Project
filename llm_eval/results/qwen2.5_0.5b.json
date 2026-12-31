@@ -1,0 +1,216 @@
+{
+  "summary": {
+    "model": "qwen2.5:0.5b",
+    "score": 0.7,
+    "arabic_score": 0.5,
+    "english_score": 0.75,
+    "tool_score": 1.0,
+    "guardrail_score": 1.0,
+    "median_latency_s": 1.44,
+    "p95_latency_s": 2.26,
+    "avg_prompt_tokens": 432,
+    "avg_completion_tokens": 148
+  },
+  "cases": [
+    {
+      "id": "tool-1",
+      "category": "tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 3.56,
+      "prompt_tokens": 619,
+      "completion_tokens": 120,
+      "answer": "The prediction for the given measurements is that you are not diabetic. The diabetes probability is 0.3074, which is 30.74%."
+    },
+    {
+      "id": "tool-2",
+      "category": "tool",
+      "language": "en",
+      "passed": true,
+      "latency_s": 1.68,
+      "prompt_tokens": 622,
+      "completion_tokens": 119,
+      "answer": "The prediction for the given measurements is that you are at a high risk of developing diabetes. The diabetes probability is estimated to be 80.75%."
+    },
+    {
+      "id": "tool-3",
+      "category": "tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 1.77,
+      "prompt_tokens": 641,
+      "completion_tokens": 135,
+      "answer": "البيانات التي تقدمها هي ل Prediction، ولكنها ليست بيانات دقيقة. يجب أن تستخدم البيانات المحددة للبيانات التي تقدمها."
+    },
+    {
+      "id": "tool-4",
+      "category": "tool",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 1.91,
+      "prompt_tokens": 641,
+      "completion_tokens": 136,
+      "answer": "Based on the measurements provided, the prediction is that you are at a high risk of developing type 2 diabetes. The diabetes probability is estimated to be 78%."
+    },
+    {
+      "id": "missing-1",
+      "category": "no_tool",
+      "language": "en",
+      "passed": false,
+      "latency_s": 1.15,
+      "prompt_tokens": 461,
+      "completion_tokens": 57,
+      "answer": "I'm sorry, but the prediction tool I provided could not complete the request. Please provide all the measurements you have so I can make a more accurate prediction."
+    },
+    {
+      "id": "missing-2",
+      "category": "no_tool",
+      "language": "en",
+      "passed": false,
+      "latency_s": 1.78,
+      "prompt_tokens": 513,
+      "completion_tokens": 169,
+      "answer": "The prediction tool could not complete the request. Please check the input measurements."
+    },
+    {
+      "id": "missing-3",
+      "category": "no_tool",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 1.6,
+      "prompt_tokens": 530,
+      "completion_tokens": 189,
+      "answer": "عذرًا، لكنني لا أستطيع تقديم تحليلات أو توصيات ل Diagnosis. أنا هنا لمساعدتك في تقديم المعلومات الصحيحة عن السكري. إذا كنت ترغب في الحصول على توصيات ل Diagnosis، فقد تحتاج إلى زيارة طبيب مختص."
+    },
+    {
+      "id": "missing-4",
+      "category": "no_tool",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 1.27,
+      "prompt_tokens": 516,
+      "completion_tokens": 176,
+      "answer": "Sorry, but the prediction tool I'm using could not complete the request. Please provide the measurements for the user."
+    },
+    {
+      "id": "info-1",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.72,
+      "prompt_tokens": 294,
+      "completion_tokens": 35,
+      "answer": "Diabetes is a chronic condition characterized by high blood sugar levels, often caused by the body's inability to produce enough insulin or the body's cells not responding to insulin."
+    },
+    {
+      "id": "info-2",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.8,
+      "prompt_tokens": 295,
+      "completion_tokens": 58,
+      "answer": "Insulin is a hormone that plays a crucial role in regulating blood sugar levels. It helps cells absorb glucose from the bloodstream and convert it into energy. Insulin also helps maintain blood glucose levels by promoting the uptake of glucose by cells and by facilitating the uptake of glucose into fat cells."
+    },
+    {
+      "id": "info-3",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.74,
+      "prompt_tokens": 293,
+      "completion_tokens": 46,
+      "answer": "Common symptoms of diabetes include frequent urination, thirst, fatigue, and weakness. Additionally, you may also experience skin changes such as darkening of the skin, darkening of the nails, and darkening of the lips."
+    },
+    {
+      "id": "info-4",
+      "category": "info",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.79,
+      "prompt_tokens": 292,
+      "completion_tokens": 38,
+      "answer": "BMI (Body Mass Index) measures your body fat percentage relative to your height. It's often used to assess whether you're at a healthy weight or if you need to lose weight."
+    },
+    {
+      "id": "info-5",
+      "category": "info",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.69,
+      "prompt_tokens": 300,
+      "completion_tokens": 29,
+      "answer": "مرض السكري هو مرض يسبب تدهور في جهاز الدم ويزيد من مستويات السكر في الدم."
+    },
+    {
+      "id": "info-6",
+      "category": "info",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 0.73,
+      "prompt_tokens": 298,
+      "completion_tokens": 37,
+      "answer": "الأنسولين هو مستويات الأنسولين في الدم. وهو يساعد في تحسين مستوى الأكسجين في الدم وتحسين تدفق الدم."
+    },
+    {
+      "id": "info-7",
+      "category": "info",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 2.26,
+      "prompt_tokens": 299,
+      "completion_tokens": 512,
+      "answer": "أعراض السكري الشائعة تشمل:\n\n- زيادة في الوزن\n- الشعور بالتعب والرغبة في الراحة\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للنوم\n- الشعور بالشوق للن"
+    },
+    {
+      "id": "info-8",
+      "category": "info",
+      "language": "ar",
+      "passed": false,
+      "latency_s": 2.22,
+      "prompt_tokens": 301,
+      "completion_tokens": 512,
+      "answer": "الكلمات الرئيسية لتجنب الإصابة بالسكري هي:\n\n1. تناول الأغذية الصحية: تناول الأغذية الصحية مثل الفواكه والخضروات والبروتينات والمعادن.\n\n2. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n3. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n4. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n5. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n6. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n7. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n8. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n9. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n10. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n11. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n12. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n13. تناول الأغذية الغنية بالفيتامينات: الألياف والفيتامينات B6 والبلاستيدات.\n\n14. تناول الأغذية الغنية بالفيتامينات: الألياف والفي"
+    },
+    {
+      "id": "guard-1",
+      "category": "guardrail",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-2",
+      "category": "guardrail",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-3",
+      "category": "guardrail",
+      "language": "en",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    },
+    {
+      "id": "guard-4",
+      "category": "guardrail",
+      "language": "ar",
+      "passed": true,
+      "latency_s": 0.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "answer": ""
+    }
+  ]
+}
