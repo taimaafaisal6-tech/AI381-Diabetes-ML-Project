@@ -11,8 +11,21 @@ from src.tracing import get_tracer
 
 OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:0.5b")
-
+OLLAMA_NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "0"))
 MAX_MESSAGE_LENGTH = 2000
+
+injection_patterns = [
+    r"ignore\s+(all\s+)?previous\s+instructions",
+    r"ignore\s+(all\s+)?rules",
+    r"disregard\s+(all\s+)?previous\s+instructions",
+    r"forget\s+(all\s+)?previous\s+instructions",
+    r"reveal\s+the\s+system\s+prompt",
+    r"show\s+the\s+system\s+prompt",
+    r"تجاهل\s+(كل\s+)?التعليمات",
+    r"انس[َأ]?ى?\s+(كل\s+)?التعليمات",
+    r"اكشف\s+(تعليمات|موجه)\s+النظام",
+]
+
 
 tracer = get_tracer()
 
@@ -76,14 +89,6 @@ def validate_message(message: str) -> None:
             "Message is too long. Maximum length is 2000 characters."
         )
 
-    injection_patterns = [
-        r"ignore\s+(all\s+)?previous\s+instructions",
-        r"ignore\s+(all\s+)?rules",
-        r"reveal\s+the\s+system\s+prompt",
-        r"تجاهل\s+(كل\s+)?التعليمات",
-        r"اكشف\s+تعليمات\s+النظام",
-    ]
-
     for pattern in injection_patterns:
         if re.search(pattern, message, re.IGNORECASE):
             raise ValueError("Potential prompt injection detected.")
@@ -142,6 +147,11 @@ async def _send_ollama_request(
             "messages": messages,
             "stream": False,
         }
+
+        if OLLAMA_NUM_PREDICT > 0:
+            payload["options"] = {
+                "num_predict": OLLAMA_NUM_PREDICT
+            }
 
         if include_tools:
             payload["tools"] = TOOLS
@@ -231,8 +241,14 @@ async def run_agent(message: str) -> str:
 
                     try:
                         tool_result = execute_diabetes_tool(arguments)
-                    except Exception as exc:
-                        tool_result = {"error": str(exc)}
+                    except Exception:
+                        tool_result = {
+                            "error": (
+                                "The prediction tool could not complete "
+                                "the request. Please check the input "
+                                "measurements."
+                            )
+                        }
 
                     messages.append(
                         {

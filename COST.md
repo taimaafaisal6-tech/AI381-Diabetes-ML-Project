@@ -53,3 +53,38 @@ Ollama runs inside the cluster, so there is no per-token fee. Its cost is the CP
 - Delete the cloud cluster, load balancer and volumes after a demo.
 - Run 1 API replica in non-production environments.
 - Set a Prometheus retention limit.
+
+
+## 6. Cost and Inference Optimization
+
+Two optimizations were implemented:
+
+### 6.1 Configurable LLM Output Token Limit
+
+A configurable output token limit was added to reduce unnecessary LLM generation and potentially reduce inference time and resource usage.
+
+- Environment variable: `OLLAMA_NUM_PREDICT`
+- Default value: `0` (no explicit output token limit).
+- Example value: `128`.
+- When the value is greater than zero, the API sends `options.num_predict` in the Ollama chat request.
+- An automated unit test verifies that the configured token limit is included in the request payload.
+
+**Measurement status:** This configuration was implemented and unit-tested, but a real before-and-after LLM benchmark was not performed. Therefore, no LLM cost or latency reduction is claimed.
+
+### 6.2 Reducing Redundant Model Inference Calls
+
+The prediction endpoint was optimized to avoid calling both `predict()` and `predict_proba()` separately.
+
+The optimized implementation calls `predict_proba()` once and derives the predicted class from the returned probabilities.
+
+**Benchmark results:**
+
+| Metric | Before | After |
+|---|---:|---:|
+| Median model-call time | 26.774150 ms | 13.356850 ms |
+
+- Measured improvement: **50.11%**
+- Prediction equivalence: All 100 synthetic test inputs produced matching predictions before and after optimization.
+- The benchmark used the same locally loaded model and hardware, with repeated measurements.
+
+**Limitations:** This was a local CPU benchmark of model inference calls using one sample repeated 300 times. It does not represent total API response time or prove a monetary cost reduction. Results may vary with hardware and input data.
