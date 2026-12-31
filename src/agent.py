@@ -13,6 +13,8 @@ OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:0.5b")
 OLLAMA_NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "0"))
 MAX_MESSAGE_LENGTH = 2000
+# Stops a small model that loops from generating until the request times out.
+MAX_OUTPUT_TOKENS = 512
 
 injection_patterns = [
     r"ignore\s+(all\s+)?previous\s+instructions",
@@ -89,12 +91,22 @@ def validate_message(message: str) -> None:
             "Message is too long. Maximum length is 2000 characters."
         )
 
+
     for pattern in injection_patterns:
         if re.search(pattern, message, re.IGNORECASE):
             raise ValueError("Potential prompt injection detected.")
 
     email_pattern = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
-    phone_pattern = r"(?<!\d)(?:\+?\d[\s-]?){8,15}(?!\d)"
+    # Match phone-like shapes only, so that a list of patient measurements
+    # such as "2 120 70 25 80" is not rejected as a phone number.
+    phone_pattern = (
+        r"(?<!\d)(?<!\d\.)(?:"
+        r"\+\d(?:[\s-]?\d){7,14}"              # international: +962 79 123 4567
+        r"|0\d{1,2}[\s-]?\d{3}[\s-]?\d{4}"      # local: 0791234567, 06-123-4567
+        r"|\d{3}[\s-]\d{3}[\s-]\d{4}"           # 555-123-4567
+        r"|\d{9,15}"                             # long unbroken digit run
+        r")(?!\.?\d)"
+    )
 
     if re.search(email_pattern, message):
         raise ValueError("Please remove personal email addresses.")
@@ -146,6 +158,7 @@ async def _send_ollama_request(
             "model": OLLAMA_MODEL,
             "messages": messages,
             "stream": False,
+            "options": {"num_predict": MAX_OUTPUT_TOKENS},
         }
 
         if OLLAMA_NUM_PREDICT > 0:
@@ -214,7 +227,7 @@ async def run_agent(message: str) -> str:
         ]
 
         try:
-            async with httpx.AsyncClient(timeout=120.0) as client:
+            async with httpx.AsyncClient(timeout=300.0) as client:
                 result = await _send_ollama_request(
                     client=client,
                     messages=messages,
@@ -269,3 +282,4 @@ async def run_agent(message: str) -> str:
             agent_span.record_exception(exc)
             agent_span.set_status(Status(StatusCode.ERROR))
             raise
+

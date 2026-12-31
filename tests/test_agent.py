@@ -378,6 +378,32 @@ async def test_run_agent_final_response_error(monkeypatch):
         await agent.run_agent("Predict diabetes")
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Call me at +962 79 123 4567.",
+        "رقمي 079-123-4567",
+        "My number is 555-123-4567",
+        "ID 962791234567",
+    ],
+)
+def test_phone_formats_rejected(message):
+    with pytest.raises(ValueError, match="phone numbers"):
+        validate_message(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Predict diabetes: 2 120 70 25 80 28.5 0.5 35",
+        "0 120 70 25 80 28.5 0.627 50",
+        "توقع: 6 148 72 35 0 33.6 0.627 50",
+    ],
+)
+def test_measurements_are_not_treated_as_phone(message):
+    validate_message(message)
+    
+    
 @pytest.mark.anyio
 async def test_ollama_request_uses_token_limit(monkeypatch):
     monkeypatch.setattr(agent, "OLLAMA_NUM_PREDICT", 128)
