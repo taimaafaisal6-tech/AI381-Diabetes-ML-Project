@@ -306,7 +306,7 @@ The project was developed collaboratively, with each team member contributing to
 | **Ruaa** | FastAPI prediction service, Pydantic request validation, and API tests. |
 | **Hala** | Testing suite, multi-stage Dockerfile, and Docker configuration through `.dockerignore`. |
 | **Rawd** | CI/CD automation and GitOps pipeline implementation using GitHub Actions. |
-| **Rawan Altheeb** | Kubernetes manifests, system architecture documentation, RUNBOOK, and COST documentation. |
+| **Rawan Altheeb** | Kubernetes deployment, Ollama setup, Argo CD GitOps, Prometheus & Grafana monitoring, SLO alerts, ARCHITECTURE, RUNBOOK, and COST documentation. |
 
 ---
 

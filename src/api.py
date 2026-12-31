@@ -1,8 +1,10 @@
+
 """FastAPI application for diabetes prediction and AI assistant."""
 
 import logging
 from functools import lru_cache
 
+import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from prometheus_client import Counter
@@ -84,6 +86,7 @@ def health():
 @app.post("/predict")
 def predict(data: DiabetesInput):
     """Predict diabetes from the eight required input features."""
+
     input_data = pd.DataFrame(
         [data.model_dump(by_alias=True)],
         columns=FEATURES,
@@ -97,15 +100,17 @@ def predict(data: DiabetesInput):
             detail="Model not available",
         ) from exc
 
-    prediction = int(model.predict(input_data)[0])
-
+    # Run predict_proba once and derive the predicted class.
     probabilities = model.predict_proba(input_data)[0]
+    prediction = int(model.classes_[np.argmax(probabilities)])
+
     positive_class_index = list(model.classes_).index(1)
     diabetes_probability = float(probabilities[positive_class_index])
 
     label = "Diabetic" if prediction == 1 else "Not diabetic"
 
     PREDICTIONS.labels(label).inc()
+
     logger.info(
         "prediction=%s probability=%.4f",
         prediction,
@@ -126,6 +131,7 @@ def predict(data: DiabetesInput):
 @app.post("/chat")
 async def chat(data: ChatInput):
     """Chat with the diabetes assistant."""
+
     try:
         answer = await run_agent(data.message)
         return {

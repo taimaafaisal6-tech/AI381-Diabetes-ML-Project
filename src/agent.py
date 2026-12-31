@@ -11,10 +11,23 @@ from src.tracing import get_tracer
 
 OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:0.5b")
-
+OLLAMA_NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "0"))
 MAX_MESSAGE_LENGTH = 2000
 # Stops a small model that loops from generating until the request times out.
 MAX_OUTPUT_TOKENS = 512
+
+injection_patterns = [
+    r"ignore\s+(all\s+)?previous\s+instructions",
+    r"ignore\s+(all\s+)?rules",
+    r"disregard\s+(all\s+)?previous\s+instructions",
+    r"forget\s+(all\s+)?previous\s+instructions",
+    r"reveal\s+the\s+system\s+prompt",
+    r"show\s+the\s+system\s+prompt",
+    r"تجاهل\s+(كل\s+)?التعليمات",
+    r"انس[َأ]?ى?\s+(كل\s+)?التعليمات",
+    r"اكشف\s+(تعليمات|موجه)\s+النظام",
+]
+
 
 tracer = get_tracer()
 
@@ -78,13 +91,6 @@ def validate_message(message: str) -> None:
             "Message is too long. Maximum length is 2000 characters."
         )
 
-    injection_patterns = [
-        r"ignore\s+(all\s+)?previous\s+instructions",
-        r"ignore\s+(all\s+)?rules",
-        r"reveal\s+the\s+system\s+prompt",
-        r"\u062a\u062c\u0627\u0647\u0644\s+(\u0643\u0644\s+)?\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a",
-        r"\u0627\u0643\u0634\u0641\s+\u062a\u0639\u0644\u064a\u0645\u0627\u062a\s+\u0627\u0644\u0646\u0638\u0627\u0645",
-    ]
 
     for pattern in injection_patterns:
         if re.search(pattern, message, re.IGNORECASE):
@@ -154,6 +160,11 @@ async def _send_ollama_request(
             "stream": False,
             "options": {"num_predict": MAX_OUTPUT_TOKENS},
         }
+
+        if OLLAMA_NUM_PREDICT > 0:
+            payload["options"] = {
+                "num_predict": OLLAMA_NUM_PREDICT
+            }
 
         if include_tools:
             payload["tools"] = TOOLS
@@ -243,8 +254,14 @@ async def run_agent(message: str) -> str:
 
                     try:
                         tool_result = execute_diabetes_tool(arguments)
-                    except Exception as exc:
-                        tool_result = {"error": str(exc)}
+                    except Exception:
+                        tool_result = {
+                            "error": (
+                                "The prediction tool could not complete "
+                                "the request. Please check the input "
+                                "measurements."
+                            )
+                        }
 
                     messages.append(
                         {
