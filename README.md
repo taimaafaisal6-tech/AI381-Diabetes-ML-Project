@@ -305,7 +305,7 @@ The project was developed collaboratively, with each team member contributing to
 | **Taimaa Faisal** | Machine learning model training, MLflow tracking, promotion gate, gate tests, LLM evaluation, model selection, and evaluation documentation. |
 | **Ruaa** | FastAPI prediction service, Pydantic request validation, and API tests. |
 | **Hala** | Testing suite, multi-stage Dockerfile, and Docker configuration through `.dockerignore`. |
-| **Rawd** | CI/CD automation and GitOps pipeline implementation using GitHub Actions. |
+| **Rawd Shatnawi** | CI/CD and GitOps pipeline (GitHub Actions, Argo CD), and Ollama LLM serving on minikube connected to the agent. |
 | **Rawan Altheeb** | Kubernetes deployment, Ollama setup, Argo CD GitOps, Prometheus & Grafana monitoring, SLO alerts, ARCHITECTURE, RUNBOOK, and COST documentation. |
 
 ---
