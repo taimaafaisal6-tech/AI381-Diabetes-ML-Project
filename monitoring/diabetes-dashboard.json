@@ -3,7 +3,7 @@
   "uid": "diabetes-api-monitoring",
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30s",
   "panels": [
     {
@@ -132,11 +132,70 @@
       },
       "targets": [
         {
-          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"default\",pod=~\"diabetes-api-.*\"})",
+          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"default\",pod=~\"diabetes-api-.*\",container=\"diabetes-api\"})",
           "legendFormat": "{{pod}}",
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 7,
+      "title": "LLM Tokens (last 5 minutes)",
+      "description": "Prompt and completion tokens reported by Ollama.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum by (type) (increase(llm_tokens_total{job=\"diabetes-api\"}[5m]))",
+          "legendFormat": "{{type}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Prediction Drift: Diabetic Share (1h)",
+      "description": "Share of Diabetic predictions compared with the rate in data/diabetes.csv (268 of 768). A large lasting gap is a sign of drift.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(diabetes_predictions_total{job=\"diabetes-api\",label=\"Diabetic\"}[1h])) / (sum(increase(diabetes_predictions_total{job=\"diabetes-api\"}[1h])) > 0)",
+          "legendFormat": "Live share",
+          "refId": "A"
+        },
+        {
+          "expr": "vector(0.349)",
+          "legendFormat": "Training data rate",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      }
     }
   ]
 }

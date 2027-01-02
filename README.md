@@ -96,6 +96,10 @@ This component evaluates the diabetes assistant's responses and supports the sel
 - `qwen2.5:1.5b` is configured as the deployed model in the Kubernetes deployment.
 - Model selection considers response quality and expected assistant behavior.
 
+### Why Ollama instead of vLLM
+
+The project runs on a local minikube cluster without a GPU. Ollama runs small quantized models on CPU, downloads them with one command and supports tool calling. vLLM is mainly built for high-throughput GPU serving, which this academic workload does not need. The trade-off is lower throughput when many requests arrive together; vLLM should be reconsidered if GPU nodes and concurrent traffic are added. No Ollama versus vLLM benchmark was run.
+
 ### Golden-Set Evaluation
 
 A predefined golden test set is used to evaluate the assistant across different interaction scenarios:

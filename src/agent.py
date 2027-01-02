@@ -6,6 +6,7 @@ import re
 
 import httpx
 from opentelemetry.trace import Status, StatusCode
+from prometheus_client import Counter
 
 from src.tracing import get_tracer
 
@@ -30,6 +31,15 @@ injection_patterns = [
 
 
 tracer = get_tracer()
+
+LLM_TOKENS = Counter(
+    "llm_tokens_total",
+    "Tokens processed by the LLM",
+    ["type"],
+)
+# Start both series at zero so that Prometheus sees the first increase.
+for token_type in ("prompt", "completion"):
+    LLM_TOKENS.labels(token_type)
 
 SYSTEM_PROMPT = """
 You are a helpful diabetes information assistant.
@@ -191,12 +201,14 @@ async def _send_ollama_request(
             completion_tokens = result.get("eval_count")
 
             if isinstance(prompt_tokens, int):
+                LLM_TOKENS.labels("prompt").inc(prompt_tokens)
                 span.set_attribute(
                     "llm.usage.prompt_tokens",
                     prompt_tokens,
                 )
 
             if isinstance(completion_tokens, int):
+                LLM_TOKENS.labels("completion").inc(completion_tokens)
                 span.set_attribute(
                     "llm.usage.completion_tokens",
                     completion_tokens,

@@ -30,6 +30,9 @@ PREDICTIONS = Counter(
     "Predictions by class",
     ["label"],
 )
+# Start both series at zero so that Prometheus sees the first increase.
+for prediction_label in ("Diabetic", "Not diabetic"):
+    PREDICTIONS.labels(prediction_label)
 
 
 class ChatInput(BaseModel):

@@ -30,6 +30,10 @@ spec:
               value: "http://ollama:11434"
             - name: OLLAMA_MODEL
               value: "qwen2.5:1.5b"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://otel-collector:4318"
+            - name: OTEL_CONSOLE_EXPORTER
+              value: "false"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

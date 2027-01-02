@@ -97,6 +97,14 @@ Monitor:
 - **P95 latency**
 - **Prediction drift:** Compare the percentage of "Diabetic" predictions with the training rate (approximately 35%).
 
+**Traces:** send a `/chat` request, then read the Collector log:
+
+```bash
+kubectl logs deployment/otel-collector --tail=100
+```
+
+**LLM tokens and drift:** see the dashboard panels. Import `monitoring/diabetes-dashboard.json` again after it changes.
+
 ## 6. Monitoring Access
 
 Prometheus and Grafana run in the `monitoring` namespace.
