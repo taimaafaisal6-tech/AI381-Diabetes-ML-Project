@@ -40,8 +40,8 @@ flowchart TD
     Agent -->|"diabetes_prediction tool"| Model
 
     Agent -.-> Traces["OpenTelemetry spans"]
-    Traces -.-> Console["Console exporter"]
-    Traces -.->|"optional OTLP/HTTP"| Collector["Collector (not deployed)"]
+    Traces -.->|"OTLP/HTTP"| Collector["OpenTelemetry Collector"]
+    Collector -.-> Logs["Collector logs"]
 
     Prometheus["Prometheus"] -.->|"scrapes /metrics every 30s"| API
     Grafana["Grafana"] --> Prometheus
@@ -57,7 +57,7 @@ flowchart TD
 | LLM agent | `src/agent.py` | Calls Ollama and runs the prediction tool |
 | Tracing | `src/tracing.py` | OpenTelemetry spans for agent, LLM and tool calls |
 | CI/CD | `.github/workflows/ci-cd.yml` | Test, scan, publish image, update the manifest |
-| Deployment | `k8s/`, `argocd/application.yaml` | API, Ollama, Services, PVC, ServiceMonitor |
+| Deployment | `k8s/`, `argocd/application.yaml` | API, Ollama, OpenTelemetry Collector, Services, PVC, ServiceMonitor |
 | Monitoring | `monitoring/` | Grafana dashboard and SLO alert rule |
 
 ## 5. LLM Agent
@@ -66,12 +66,17 @@ flowchart TD
 - **Guardrails:** messages are limited to 2000 characters; known prompt-injection phrases, email addresses and phone numbers are rejected.
 - **Tracing:** spans record the model name, operation, status and token usage. The application does not add prompts or measurements as span attributes. Recorded exceptions may contain error details.
 
+### Why Ollama instead of vLLM
+
+The project runs on a local minikube cluster without a GPU. Ollama runs small quantized models on CPU, downloads them with one command and supports tool calling. vLLM is mainly built for high-throughput GPU serving, which this academic workload does not need. The trade-off is lower throughput when many requests arrive together; vLLM should be reconsidered if GPU nodes and concurrent traffic are added. No Ollama versus vLLM benchmark was run.
+
 ## 6. Kubernetes Deployment
 
 | Workload | Replicas | Requests | Limits |
 |---|---|---|---|
 | `diabetes-api` | 2 | 100m CPU, 256Mi | 500m CPU, 512Mi |
 | `ollama` | 1 | 500m CPU, 1Gi | 4 CPU, 4Gi |
+| `otel-collector` | 1 | 50m CPU, 64Mi | 200m CPU, 256Mi |
 
 - The API uses rolling updates (`maxUnavailable: 0`), liveness and readiness probes on `/health`, and runs as a non-root user.
 - Ollama downloads the model on first start and stores it on the PVC.
@@ -81,7 +86,7 @@ flowchart TD
 ## 7. Monitoring and Alerting
 
 - **ServiceMonitor** `default/diabetes-api` scrapes `/metrics` every 30 seconds.
-- **Grafana dashboard:** request rate, 5xx errors, P95 latency, predictions by label, CPU and memory.
+- **Grafana dashboard:** request rate, 5xx errors, P95 latency, predictions by label, CPU, memory, LLM tokens and prediction drift.
 - **SLO alert** `DiabetesAPIHighErrorRate`: fires when more than 5% of requests return 5xx for 2 minutes.
 - Prometheus and Grafana are installed with the `kube-prometheus-stack` Helm chart. The alert rule is applied manually and the dashboard is imported manually (see `RUNBOOK.md`).
 
@@ -91,4 +96,6 @@ flowchart TD
 - Guardrails are pattern-based and can be bypassed.
 - The small LLM may call the tool incorrectly or misreport its result.
 - `/chat` and `/predict` have no authentication or rate limiting.
-- Ollama runs as a single replica, and no OpenTelemetry Collector is deployed.
+- Ollama runs as a single replica.
+- The Collector only writes traces to its log; they are not stored or searchable.
+- The drift panel tracks predicted labels only, not changes in the input features.

@@ -1,6 +1,10 @@
 
 """Tests for the diabetes agent and its guardrails."""
 
+import asyncio
+import httpx
+from prometheus_client import REGISTRY
+from src.agent import _send_ollama_request
 import pytest
 
 import src.agent as agent
@@ -423,3 +427,30 @@ async def test_ollama_request_uses_token_limit(monkeypatch):
     )
 
     assert client.requests[0]["json"]["options"]["num_predict"] == 128
+
+
+def test_token_usage_is_counted(monkeypatch):
+    async def fake_post(self, url, **kwargs):
+        return httpx.Response(
+            200,
+            json={"message": {}, "prompt_eval_count": 11, "eval_count": 7},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+
+    def total(token_type):
+        return REGISTRY.get_sample_value(
+            "llm_tokens_total", {"type": token_type}
+        )
+
+    before = total("prompt"), total("completion")
+
+    async def call():
+        async with httpx.AsyncClient() as client:
+            await _send_ollama_request(client, [], "test")
+
+    asyncio.run(call())
+
+    assert total("prompt") - before[0] == 11
+    assert total("completion") - before[1] == 7
